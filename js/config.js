@@ -13,11 +13,13 @@ const PATH = [
 
 // Every block you can drag onto a tower ("code" the tower runs).
 const BLOCKS = {
-  point:  { cls:'c-point',  emoji:'🎯', txt:'point → nearest enemy' },
-  lead:   { cls:'c-lead',   emoji:'🚩', txt:'point → leader' },
-  shoot:  { cls:'c-shoot',  emoji:'💥', txt:'shoot' },
-  spread: { cls:'c-spread', emoji:'🌟', txt:'shoot spread (x3)' },
-  rotate: { cls:'c-rotate', emoji:'🔄', txt:'rotate a bit' },
+  start:   { cls:'c-start',   emoji:'🏁', txt:'when game starts' },
+  forever: { cls:'c-forever', emoji:'🔁', txt:'forever' },
+  point:   { cls:'c-point',   emoji:'🎯', txt:'point → nearest enemy' },
+  lead:    { cls:'c-lead',    emoji:'🚩', txt:'point → leader' },
+  shoot:   { cls:'c-shoot',   emoji:'💥', txt:'shoot' },
+  spread:  { cls:'c-spread',  emoji:'🌟', txt:'shoot spread (x3)' },
+  rotate:  { cls:'c-rotate',  emoji:'🔄', txt:'rotate a bit' },
 };
 
 // Little math helpers, used all over the place.

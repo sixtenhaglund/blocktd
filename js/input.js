@@ -31,7 +31,7 @@ canvas.addEventListener('click', (ev) => {
     state.money -= 50;
     const tower = {
       x, y, angle: -Math.PI/2, range: 130, fireRate: 30, cooldown: 0,
-      program: ['point', 'shoot'],           // the starter forever script
+      program: ['start', 'forever', 'point', 'shoot'],   // the starter script
     };
     state.towers.push(tower);
     state.placing = false;

@@ -70,32 +70,21 @@ canvas {
 .stack .puz { margin-top: -7px; }        /* stacked blocks nest together */
 .stack .puz:first-child { margin-top: 0; }
 
-/* hat block: rounded-ish top, bump on the bottom */
-.hat {
-  clip-path: polygon(
-    10px 0, calc(100% - 10px) 0, 100% 10px,
-    100% calc(100% - 7px), 38px calc(100% - 7px), 33px 100%,
-    21px 100%, 16px calc(100% - 7px), 0 calc(100% - 7px), 0 10px
-  );
-  padding-top: 14px;
-}
-
 /* block colours (Scratch-ish families) */
-.c-hat    { background: #cf9c1b; }
-.c-point  { background: #4c97ff; }
-.c-lead   { background: #3373cc; }
-.c-shoot  { background: #e0574f; }
-.c-spread { background: #cf4b8e; }
-.c-rotate { background: #f2a413; }
+.c-start   { background: #cf9c1b; }
+.c-forever { background: #f2900d; }
+.c-point   { background: #4c97ff; }
+.c-lead    { background: #3373cc; }
+.c-shoot   { background: #e0574f; }
+.c-spread  { background: #cf4b8e; }
+.c-rotate  { background: #f2a413; }
 
-/* forever = C-shaped control block that wraps the script */
-.forever {
-  position: relative; background: #ffab19; border-radius: 8px;
-  padding: 8px 10px 14px; margin-top: -7px;
+/* the tower's script area (where blocks are dropped) */
+.stack {
+  min-height: 210px; padding: 8px;
+  background: #141a33; border: 1px solid #232b4d; border-radius: 10px;
 }
-.forever-label { color: #7a4a00; font-weight: 800; margin: 2px 0 6px 4px; font-size: 14px; }
-.forever .stack { padding-left: 4px; min-height: 36px; }
-#stackEmpty { color: #7a4a00; font-style: italic; font-size: 12.5px; padding: 6px 4px; }
+#stackEmpty { color: #6d78a8; font-style: italic; font-size: 12.5px; padding: 6px 4px; }
 
 /* palette (drag source) */
 .plabel { color: #8b96c4; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 10px; }

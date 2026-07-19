@@ -21,7 +21,7 @@ function renderEditor(){
 
   document.getElementById('editorTitle').textContent = t ? 'Tower program' : 'No tower selected';
   document.getElementById('editorHint').innerHTML = t
-    ? 'Drag blocks from below into the <b>forever</b> loop. Drag them around to reorder, or drag one out to delete it.'
+    ? 'Drag blocks from below to build the program. It runs top to bottom, forever. Drag a block out to delete it.'
     : 'Click a tower on the map to program it, then drag blocks into its script.';
 
   // ---- palette (drag sources) — always visible ----
@@ -35,18 +35,10 @@ function renderEditor(){
     pal.appendChild(el);
   }
 
-  // ---- the script (hat + forever loop) — only when a tower is selected ----
+  // ---- the tower's script — only when a tower is selected ----
   area.innerHTML = '';
   if(!t) return;
 
-  const hat = document.createElement('div');
-  hat.className = 'block puz hat c-hat';
-  hat.innerHTML = `<span class="emoji">🏁</span><span class="txt">when game starts</span>`;
-  area.appendChild(hat);
-
-  const forever = document.createElement('div');
-  forever.className = 'forever'; forever.id = 'forever';
-  forever.innerHTML = '<div class="forever-label">🔁 forever</div>';
   const stack = document.createElement('div');
   stack.className = 'stack'; stack.id = 'stack';
 
@@ -62,8 +54,7 @@ function renderEditor(){
     stack.appendChild(el);
   });
 
-  forever.appendChild(stack);
-  area.appendChild(forever);
+  area.appendChild(stack);
 }
 
 // ===== Drag & drop =====
@@ -105,14 +96,13 @@ function onDragMove(e){
   positionGhost(e);
   removePlaceholder();
 
-  const forever = document.getElementById('forever');
   const stack = document.getElementById('stack');
-  if(!forever){ drag.index = null; return; }
+  if(!stack){ drag.index = null; return; }
 
-  // is the cursor over the forever loop's area?
-  const f = forever.getBoundingClientRect();
-  const inside = e.clientX > f.left - 25 && e.clientX < f.right + 25 &&
-                 e.clientY > f.top - 10 && e.clientY < f.bottom + 30;
+  // is the cursor over the script area?
+  const s = stack.getBoundingClientRect();
+  const inside = e.clientX > s.left - 30 && e.clientX < s.right + 30 &&
+                 e.clientY > s.top - 20 && e.clientY < s.bottom + 40;
   if(inside){
     drag.index = dropIndex(stack, e.clientY);
     showPlaceholder(stack, drag.index);
