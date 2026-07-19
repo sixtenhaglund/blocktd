@@ -27,7 +27,7 @@ canvas.addEventListener('click', (ev) => {
   // Placing mode: this click drops a new tower.
   if(state.placing){
     if(nearPath(x, y)){ setMsg("Can't build on the path!"); return; }
-    if(state.money < 50){ setMsg('Not enough money.'); return; }
+    if(state.money < 50){ setMsg('Not enough scrap.'); return; }
     state.money -= 50;
     const tower = {
       x, y, angle: -Math.PI/2, range: 130, fireRate: 30, cooldown: 0,

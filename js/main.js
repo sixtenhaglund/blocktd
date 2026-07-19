@@ -15,5 +15,5 @@ function loop(){
 // Kick things off.
 updateHud();
 renderEditor();            // show the command reference straight away
-setMsg('Place a tower, then press Start wave.');
+setMsg('Deploy a turret, then start the wave.');
 loop();

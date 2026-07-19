@@ -23,7 +23,7 @@ function updateSpawning(){
     state.waveActive = false;
     state.money += 30;                        // wave-clear bonus
     updateHud();
-    setMsg('Wave cleared! +30 💰  Press Start for the next one.');
+    setMsg('Wave cleared. +30 scrap. Start the next one.');
   }
 }
 

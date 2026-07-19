@@ -5,11 +5,15 @@ function selectTower(t){
   renderEditor();
 }
 
-// Build one puzzle-block element. `extra` = palette-block / prog-block / ghost.
+// Build one block element. `extra` = palette-block / prog-block / drag-ghost.
+// Each family has its own silhouette (shape).
 function makeBlock(key, extra){
   const def = BLOCKS[key];
+  let shape = 'puz';                          // normal: notch top, bump bottom
+  if(key === 'start')   shape = 'hat-block';  // hat: no notch on top
+  if(key === 'forever') shape = 'cblock-head';// C-block lid: notch top, flat bottom
   const el = document.createElement('div');
-  el.className = 'block puz ' + def.cls + ' ' + extra;
+  el.className = 'block ' + shape + ' ' + def.cls + ' ' + extra;
   el.innerHTML = `<span class="emoji">${def.emoji}</span><span class="txt">${def.txt}</span>`;
   return el;
 }
@@ -75,10 +79,25 @@ function renderEditor(){
     hint.textContent = 'Drop blocks here…';
     stack.appendChild(hint);
   }
+  let container = stack;                  // where the next block is placed
   t.program.forEach((key, i) => {
     const el = makeBlock(key, 'prog-block');
     el.addEventListener('pointerdown', e => armDrag(e, 'move', key, i, el));
-    stack.appendChild(el);
+
+    if(key === 'forever'){
+      // build the C-block: an arm + mouth that wraps everything after it
+      const cblock = document.createElement('div'); cblock.className = 'cblock';
+      const mid  = document.createElement('div');   mid.className  = 'cblock-mid';
+      const arm  = document.createElement('div');   arm.className  = 'cblock-arm';
+      const body = document.createElement('div');   body.className = 'cblock-body';
+      const foot = document.createElement('div');   foot.className = 'cblock-foot';
+      mid.appendChild(arm); mid.appendChild(body);
+      cblock.appendChild(el); cblock.appendChild(mid); cblock.appendChild(foot);
+      container.appendChild(cblock);
+      container = body;                   // following blocks go INSIDE the loop
+    } else {
+      container.appendChild(el);
+    }
   });
 
   area.appendChild(stack);
