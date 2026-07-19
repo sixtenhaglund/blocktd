@@ -79,6 +79,11 @@ canvas {
 .c-spread  { background: #cf4b8e; }
 .c-rotate  { background: #f2a413; }
 
+/* copy / paste toolbar */
+.toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.btn.tiny { padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
 /* the tower's script area (where blocks are dropped) */
 .stack {
   min-height: 210px; padding: 8px;

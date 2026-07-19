@@ -21,23 +21,50 @@ function renderEditor(){
 
   document.getElementById('editorTitle').textContent = t ? 'Tower program' : 'No tower selected';
   document.getElementById('editorHint').innerHTML = t
-    ? 'Drag blocks from below to build the program. It runs top to bottom, forever. Drag a block out to delete it.'
-    : 'Click a tower on the map to program it, then drag blocks into its script.';
+    ? 'Click a block to add it, or drag it in. Drag blocks to reorder — drag one out to delete it.'
+    : 'Click a tower on the map to program it, then click or drag blocks into its script.';
 
   // ---- palette (drag sources) — always visible ----
   pal.innerHTML = '';
   const plbl = document.createElement('div');
-  plbl.className = 'plabel'; plbl.textContent = 'Blocks — drag into the script';
+  plbl.className = 'plabel'; plbl.textContent = 'Blocks — click or drag to add';
   pal.appendChild(plbl);
   for(const key in BLOCKS){
     const el = makeBlock(key, 'palette-block');
-    el.addEventListener('pointerdown', e => startDrag(e, 'new', key, null, el));
+    el.addEventListener('pointerdown', e => armDrag(e, 'new', key, null, el));
     pal.appendChild(el);
   }
 
   // ---- the tower's script — only when a tower is selected ----
   area.innerHTML = '';
   if(!t) return;
+
+  // copy / paste toolbar
+  const bar = document.createElement('div');
+  bar.className = 'toolbar';
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'btn tiny';
+  copyBtn.textContent = '📋 Copy';
+  copyBtn.title = "Copy this tower's program";
+  copyBtn.addEventListener('click', () => {
+    clipboard = [...t.program];
+    setMsg('Copied program (' + clipboard.length + ' blocks).');
+    renderEditor();
+  });
+  const pasteBtn = document.createElement('button');
+  pasteBtn.className = 'btn tiny ghost';
+  pasteBtn.textContent = '📥 Paste';
+  pasteBtn.title = 'Paste the copied program onto this tower';
+  pasteBtn.disabled = !clipboard;
+  pasteBtn.addEventListener('click', () => {
+    if(!clipboard) return;
+    t.program = [...clipboard];
+    setMsg('Pasted program onto this tower.');
+    renderEditor();
+  });
+  bar.appendChild(copyBtn);
+  bar.appendChild(pasteBtn);
+  area.appendChild(bar);
 
   const stack = document.createElement('div');
   stack.className = 'stack'; stack.id = 'stack';
@@ -50,41 +77,78 @@ function renderEditor(){
   }
   t.program.forEach((key, i) => {
     const el = makeBlock(key, 'prog-block');
-    el.addEventListener('pointerdown', e => startDrag(e, 'move', key, i, el));
+    el.addEventListener('pointerdown', e => armDrag(e, 'move', key, i, el));
     stack.appendChild(el);
   });
 
   area.appendChild(stack);
 }
 
-// ===== Drag & drop =====
+// ===== Click / drag & drop =====
+let clipboard = null;       // a copied program (array of block keys)
+let armed = null;           // a press that might become a drag OR a click
 let drag = null;            // the block currently being dragged
 let placeholderEl = null;   // the glowing gap showing where it will land
 
-function startDrag(e, kind, key, fromIndex, sourceEl){
+// A press on a block. We wait to see if it becomes a drag (pointer moves)
+// or stays a click (pointer released without moving much).
+function armDrag(e, kind, key, fromIndex, sourceEl){
   if(e.button !== undefined && e.button !== 0) return;   // left button only
   e.preventDefault();
-  const r = sourceEl.getBoundingClientRect();
+  armed = {
+    kind, key, fromIndex,
+    startX: e.clientX, startY: e.clientY,
+    rect: sourceEl.getBoundingClientRect(),
+    started: false,
+  };
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+}
+
+function onPointerMove(e){
+  if(!armed) return;
+  if(!armed.started){
+    // moved more than 5px? then it's a drag, not a click
+    if(Math.hypot(e.clientX - armed.startX, e.clientY - armed.startY) < 5) return;
+    beginDrag(e);
+  }
+  onDragMove(e);
+}
+
+// Turn the armed press into a real drag: make the ghost, lift the block out.
+function beginDrag(e){
+  armed.started = true;
+  const r = armed.rect;
   drag = {
-    kind, key, fromIndex, index: null,
+    kind: armed.kind, key: armed.key, fromIndex: armed.fromIndex, index: null,
     offX: e.clientX - r.left, offY: e.clientY - r.top,
   };
-
-  // a "ghost" copy that follows the cursor
-  const g = makeBlock(key, 'drag-ghost');
+  const g = makeBlock(armed.key, 'drag-ghost');
   g.style.width = r.width + 'px';
   document.body.appendChild(g);
   drag.ghost = g;
-
-  // picking up an existing block lifts it out of the script right away
-  if(kind === 'move'){
-    state.selected.program.splice(fromIndex, 1);
+  if(armed.kind === 'move'){
+    state.selected.program.splice(armed.fromIndex, 1);   // lift it out of the script
     renderEditor();
   }
-
   positionGhost(e);
-  window.addEventListener('pointermove', onDragMove);
-  window.addEventListener('pointerup', onDragEnd);
+}
+
+function onPointerUp(){
+  window.removeEventListener('pointermove', onPointerMove);
+  window.removeEventListener('pointerup', onPointerUp);
+  const a = armed;
+  armed = null;
+  if(a && !a.started){ handleClick(a); return; }   // released without dragging = a click
+  onDragEnd();                                      // otherwise it was a drag
+}
+
+// A plain click on a palette block: add it to the end of the script instantly.
+function handleClick(a){
+  if(a.kind !== 'new') return;                 // clicking a block already in the script does nothing
+  if(!state.selected){ setMsg('Select a tower first.'); return; }
+  state.selected.program.push(a.key);
+  renderEditor();
 }
 
 function positionGhost(e){
@@ -134,13 +198,11 @@ function removePlaceholder(){
 }
 
 function onDragEnd(){
-  window.removeEventListener('pointermove', onDragMove);
-  window.removeEventListener('pointerup', onDragEnd);
   removePlaceholder();
-  if(drag.ghost) drag.ghost.remove();
+  if(drag && drag.ghost) drag.ghost.remove();
 
   const t = state.selected;
-  if(t && drag.index !== null){
+  if(t && drag && drag.index !== null){
     t.program.splice(drag.index, 0, drag.key);   // drop it in
   }
   // (if index is null: a new block is cancelled; a moved block stays deleted)
