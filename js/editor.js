@@ -80,7 +80,7 @@ function startDrag(e, kind, key, fromIndex, sourceEl){
   };
 
   // a "ghost" copy that follows the cursor
-  const g = makeBlock(key, 'ghost');
+  const g = makeBlock(key, 'drag-ghost');
   g.style.width = r.width + 'px';
   document.body.appendChild(g);
   drag.ghost = g;
